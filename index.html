@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Academy | Unified Portal</title>
+    <style>
+        :root { --maroon: #800020; --peach: #fff5ec; --gold: #d4af37; --dark: #332222; --green: #2e7d32; --blue: #1565c0; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--peach); color: var(--dark); }
+        
+        header { background: var(--maroon); color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+
+        /* Accordion Styling */
+        .topic-accordion { background: white; color: var(--maroon); cursor: pointer; padding: 20px; width: 100%; border: 1px solid #ddd; text-align: left; font-size: 1.2rem; font-weight: bold; margin-top: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        .topic-accordion:hover { border-color: var(--gold); background: #fdfdfd; }
+        .panel { padding: 0 15px; background: transparent; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+
+        /* Concept Blocks */
+        .concept-block { background: white; margin: 20px 0; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid var(--gold); }
+        .video-slider { display: flex; overflow-x: auto; gap: 15px; padding: 15px 0; scrollbar-width: thin; }
+        .video-slider::-webkit-scrollbar { height: 6px; }
+        .video-slider::-webkit-scrollbar-thumb { background: var(--maroon); border-radius: 10px; }
+
+        /* Video Cards */
+        .video-card { min-width: 220px; background: #fff; border: 1px solid #eee; border-radius: 10px; overflow: hidden; transition: transform 0.2s; }
+        .video-card:hover { transform: translateY(-3px); }
+        .thumbnail { height: 110px; background: #222; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; font-size: 0.8em; text-align: center; font-weight: bold;}
+        .check-badge { position: absolute; top: 8px; right: 8px; background: var(--gold); color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; }
+
+        /* Dashboard & UI */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-top: 5px solid var(--maroon); }
+        .btn-play { background: var(--maroon); color: white; width: 100%; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.9em;}
+        .resource-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .res-btn { font-size: 0.7em; padding: 6px; border-radius: 4px; border: none; color: white; cursor: pointer; font-weight: bold; text-align: center; text-decoration: none; }
+        
+        .bg-gold { background: var(--gold); }
+        .bg-green { background: var(--green); }
+        .bg-blue { background: var(--blue); }
+
+        #searchBar { width: 100%; padding: 15px 25px; border-radius: 30px; border: 2px solid var(--maroon); margin-bottom: 25px; box-sizing: border-box; font-size: 1rem; outline: none; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; align-items: center; justify-content: center; padding: 15px; }
+        .modal-content { width: 100%; max-width: 850px; background: white; border-radius: 15px; padding: 25px; position: relative; box-sizing: border-box;}
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="loginArea" style="text-align:center; padding: 120px 20px;">
+    <h1 style="color:var(--maroon); font-size: 2.5em;">Math Academy</h1>
+    <p style="color:#666; margin-bottom: 30px;">Please enter your access code to continue.</p>
+    <input type="password" id="passInput" placeholder="Access Code" style="padding:15px; width: 280px; border-radius: 10px; border: 1px solid #ccc; font-size: 1em;">
+    <br><br>
+    <button onclick="login()" class="btn-play" style="width: 280px; font-size: 1.1em;">Login to Portal</button>
+</div>
+
+<div id="appArea" class="hidden">
+    <header>
+        <div style="font-weight:bold; font-size: 1.3em;">🎓 MATH ACADEMY</div>
+        <button onclick="location.reload()" style="background:none; border:1px solid white; color:white; padding:6px 15px; border-radius:6px; cursor:pointer; font-weight:bold;">Logout</button>
+    </header>
+
+    <div class="container">
+        <div id="teacherDashboard" class="hidden">
+            <h2 style="color:var(--maroon); margin-bottom: 20px;">📊 Teacher Management</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="color:#666; font-size:0.9em; margin-bottom: 5px;">Student Mastery</div>
+                    <div id="masteryVal" style="font-size:2.2em; font-weight:bold; color:var(--gold);">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div style="color:#666; font-size:0.9em; margin-bottom: 5px;">Videos Watched</div>
+                    <div id="completedCount" style="font-size:2.2em; font-weight:bold; color:var(--maroon);">0 / 510</div>
+                </div>
+            </div>
+        </div>
+
+        <input type="text" id="searchBar" placeholder="🔍 Search 85 concepts (e.g. Fractions, Algebra, Probability...)" onkeyup="filterContent()">
+        
+        <div id="curriculumList"></div>
+    </div>
+</div>
+
+<div id="mediaModal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span onclick="closeModal()" style="position:absolute; top:10px; right:20px; font-size:35px; cursor:pointer; color: #999;">&times;</span>
+        <div id="mediaContent"></div>
+    </div>
+</div>
+
+<script>
+    let isTeacher = false;
+    const ASSET_BASE_URL = "https://your-supabase-id.supabase.co/storage/v1/object/public/math-assets";
+
+    // --- PASTE YOUTUBE IDs HERE ---
+    const videoKeys = {
+        "Types of numbers": ["ID1", "ID2", "ID3", "ID4", "ID5", "ID6"],
+        "Fractions": ["ID_A", "ID_B", "ID_C", "ID_D", "ID_E", "ID_F"],
+        // As you upload to YouTube, add your 11-character IDs here
+    };
+
+    const curriculum = [
+        { topic: "1. Number Systems", concepts: ["Types of numbers", "Factors and multiples", "Fractions", "Decimals", "Percentages", "Directed Numbers", "Approximations", "Estimations", "Rules of precedence", "Square and square roots", "Standard form", "Number bases", "Ir/rational numbers", "Limits of accuracy", "Number patterns", "Ratio", "Rates", "Proportion", "Scale"] },
+        { topic: "2. Set Language", concepts: ["Sets", "Types of sets", "Set builder notation", "Venn diagram with two subsets", "Problem solving"] },
+        { topic: "3. Measures", concepts: ["Time", "Mass", "Length", "Temperature", "Area", "Volume", "Capacity", "Density"] },
+        { topic: "4. Financial Maths", concepts: ["Simple interest", "Profit and loss", "Discount", "Ready reckoners", "Foreign exchange", "Hire purchase", "Commission", "Taxation", "Budget", "Bills", "Bank statements"] },
+        { topic: "5. Graphs", concepts: ["Cartesian plane", "Graphs", "Coordinates", "Straight line graphs", "Graphical solution of linear equations", "Gradient of a line", "Equation of a line"] },
+        { topic: "6. Algebra", concepts: ["Algebraic expressions", "Substitution", "Linear equations", "Inequalities", "Index form", "Factorisation", "Change of subject", "Simultaneous equations", "Quadratic Expression"] },
+        { topic: "7. Geometry", concepts: ["Points, lines and angles", "Bearing", "Similarity", "Area factor", "Volume factor", "Congruency", "Construction of triangles and quadrilaterals", "Scale drawing", "Polygons", "Circles", "Perimeter", "Circle theorems", "Area", "Volume of shapes", "Surface area", "Density"] },
+        { topic: "8. Statistics & Probability", concepts: ["Data collection/ presentation", "Frequency distribution of ungrouped data", "Measures of central tendency", "Statistical graphs", "Probability"] },
+        { topic: "9. Matrices", concepts: ["Order of matrices", "Types of matrices", "Operations", "Scalar Multiplication", "Matrix Multiplication", "Determinant of a 2x2 matrix", "Inverse of a 2x2 matrix"] }
+    ];
+
+    function login() {
+        const p = document.getElementById('passInput').value;
+        if(p === 'teach789') { isTeacher = true; document.getElementById('teacherDashboard').classList.remove('hidden'); }
+        if(p === 'learn123' || p === 'teach789') {
+            document.getElementById('loginArea').classList.add('hidden');
+            document.getElementById('appArea').classList.remove('hidden');
+            render();
+        } else { alert("Incorrect Code. Please try again."); }
+    }
+
+    function render() {
+        const lib = document.getElementById('curriculumList');
+        const done = JSON.parse(localStorage.getItem('mathDone') || "[]");
+        lib.innerHTML = "";
+
+        curriculum.forEach(group => {
+            let html = `<button class="topic-accordion" onclick="toggleAcc(this)">
+                            ${group.topic} 
+                            <span style="font-size:0.8em; opacity:0.7;">${group.concepts.length} Topics ▾</span>
+                        </button>
+                        <div class="panel">`;
+            
+            group.concepts.forEach(concept => {
+                html += `<div class="concept-block" data-name="${concept.toLowerCase()}">
+                            <div style="font-weight:bold; color:var(--maroon); font-size:1.1em;">📍 ${concept}</div>
+                            <div class="video-slider">`;
+                
+                for(let i=1; i<=6; i++) {
+                    const vidID = `${concept}_p${i}`;
+                    const isDone = done.includes(vidID);
+                    const ytID = videoKeys[concept] ? videoKeys[concept][i-1] : null;
+                    const isAvailable = (ytID && !ytID.includes("ID_"));
+
+                    html += `<div class="video-card" style="opacity: ${isAvailable ? '1' : '0.6'}">
+                                <div class="thumbnail" onclick="play('${concept}', ${i})">
+                                    ${isDone ? '<div class="check-badge">✓</div>' : ''}
+                                    ${isAvailable ? `PART ${i}` : 'COMING SOON'}
+                                </div>
+                                <div style="padding:10px;">
+                                    <button class="btn-play" onclick="play('${concept}', ${i})">${isAvailable ? 'Watch Lesson' : 'Notify Me'}</button>
+                                    <div class="resource-row">
+                                        <button class="res-btn bg-gold" onclick="viewRes('${concept}','notes')">Note</button>
+                                        <button class="res-btn bg-green" onclick="viewRes('${concept}','practice')">Quest</button>
+                                        <button class="res-btn bg-blue" onclick="viewRes('${concept}','solutions')">Ans</button>
+                                    </div>
+                                </div>
+                             </div>`;
+                }
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            lib.innerHTML += html;
+        });
+        if(isTeacher) updateTeacherStats(done);
+    }
+
+    function toggleAcc(el) {
+        el.classList.toggle("active");
+        let panel = el.nextElementSibling;
+        if (panel.style.maxHeight) {
+            panel.style.maxHeight = null;
+            el.querySelector('span').innerText = el.querySelector('span').innerText.replace("▴", "▾");
+        } else {
+            panel.style.maxHeight = "5000px"; // Large enough for content
+            el.querySelector('span').innerText = el.querySelector('span').innerText.replace("▾", "▴");
+        }
+    }
+
+    function play(concept, part) {
+        const ytID = videoKeys[concept] ? videoKeys[concept][part-1] : null;
+        if(!ytID || ytID.includes("ID_")) {
+            show(`<div style="text-align:center; padding:30px;"><h2>⏳ Coming Soon</h2><p>This video for <b>${concept}</b> is currently being processed.</p></div>`);
+            return;
+        }
+        show(`<h3>${concept} - Part ${part}</h3>
+              <div style="position:relative; padding-top:56.25%;">
+                <iframe src="https://www.youtube.com/embed/${ytID}?rel=0&modestbranding=1" 
+                        style="position:absolute; top:0; left:0; width:100%; height:100%; border-radius:10px;" 
+                        frameborder="0" allowfullscreen></iframe>
+              </div>`);
+        saveProgress(`${concept}_p${part}`);
+    }
+
+    function viewRes(name, folder) {
+        const fileName = name.toLowerCase().replace(/ /g, '_').replace(/[^a-z0-9_]/g, '');
+        const fileUrl = `${ASSET_BASE_URL}/${folder}/${fileName}.pdf`;
+        show(`<h3>${name} Resources</h3>
+              <iframe src="${fileUrl}" style="width:100%; height:500px; border:1px solid #ddd; border-radius:8px;"></iframe>
+              <p style="text-align:center; font-size:0.8em; color:#666; margin-top:10px;">If the file doesn't load, ensure <b>${fileName}.pdf</b> is uploaded to your Supabase <b>${folder}</b> bucket.</p>`);
+    }
+
+    function show(content) { document.getElementById('mediaContent').innerHTML = content; document.getElementById('mediaModal').style.display = "flex"; }
+    function closeModal() { document.getElementById('mediaModal').style.display = "none"; document.getElementById('mediaContent').innerHTML = ""; }
+    
+    function saveProgress(id) {
+        let done = JSON.parse(localStorage.getItem('mathDone') || "[]");
+        if(!done.includes(id)) {
+            done.push(id);
+            localStorage.setItem('mathDone', JSON.stringify(done));
+            render();
+        }
+    }
+
+    function filterContent() {
+        const q = document.getElementById('searchBar').value.toLowerCase();
+        document.querySelectorAll('.concept-block').forEach(b => {
+            const isMatch = b.dataset.name.includes(q);
+            b.style.display = isMatch ? "block" : "none";
+            if(isMatch) {
+                // Keep the parent accordion open if searching
+                b.closest('.panel').style.maxHeight = "5000px";
+            }
+        });
+    }
+
+    function updateTeacherStats(done) {
+        const total = 510;
+        const percent = Math.round((done.length / total) * 100);
+        document.getElementById('masteryVal').innerText = percent + "%";
+        document.getElementById('completedCount').innerText = `${done.length} / ${total}`;
+    }
+</script>
+</body>
+</html>
